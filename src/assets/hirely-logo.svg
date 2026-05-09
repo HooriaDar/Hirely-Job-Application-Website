@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 180" role="img" aria-labelledby="hirelyTitle">
+  <title id="hirelyTitle">Hirely</title>
+  <rect x="24" y="24" width="132" height="132" rx="28" fill="#9B8EC7"/>
+  <circle cx="90" cy="90" r="36" fill="#BDA6CE"/>
+  <circle cx="90" cy="90" r="24" fill="#9B8EC7"/>
+  <ellipse cx="90" cy="72" rx="10" ry="20" fill="#F2EAE0"/>
+  <ellipse cx="90" cy="108" rx="10" ry="20" fill="#F2EAE0"/>
+  <ellipse cx="72" cy="90" rx="20" ry="10" fill="#F2EAE0"/>
+  <ellipse cx="108" cy="90" rx="20" ry="10" fill="#F2EAE0"/>
+  <circle cx="90" cy="90" r="8" fill="#ffffff"/>
+  <circle cx="90" cy="90" r="4.5" fill="#9B8EC7"/>
+  <text x="184" y="94" font-family="Georgia, 'Times New Roman', serif" font-size="56" font-weight="700" fill="#1a1525" letter-spacing="-1.5">hire</text>
+  <text x="318" y="94" font-family="Georgia, 'Times New Roman', serif" font-size="56" font-weight="400" font-style="italic" fill="#9B8EC7" letter-spacing="-1.5">ly</text>
+  <text x="187" y="124" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="400" fill="#BDA6CE" letter-spacing="3">CAREERS FOR STUDENTS</text>
+</svg>
