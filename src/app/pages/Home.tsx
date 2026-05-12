@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { HelpCircle, Search, ShieldCheck, SlidersHorizontal, Clock, TrendingUp } from 'lucide-react';
 import { JobCard } from '../components/JobCard';
@@ -21,7 +21,8 @@ export function Home() {
   const [showOnlyRemote, setShowOnlyRemote] = useState(false);
   const [showOnlyFlexible, setShowOnlyFlexible] = useState(false);
   const [showFilters, setShowFilters] = useState(true);
-  const [showTutorial, setShowTutorial] = useState(true);
+  const [showSearchHint, setShowSearchHint] = useState(false);
+  const searchHintTimeoutRef = useRef<number | null>(null);
 
   const experienceLevels = ['All Levels', 'Entry', 'Beginner', 'Intermediate', 'Advanced'];
 
@@ -49,12 +50,20 @@ export function Home() {
   const studentFriendlyCount = jobs.filter(j => j.studentFriendly).length;
   const verifiedCount = jobs.filter(j => j.verified).length;
 
+  const showTemporarySearchHint = () => {
+    if (searchHintTimeoutRef.current) {
+      window.clearTimeout(searchHintTimeoutRef.current);
+    }
+
+    setShowSearchHint(true);
+    searchHintTimeoutRef.current = window.setTimeout(() => {
+      setShowSearchHint(false);
+      searchHintTimeoutRef.current = null;
+    }, 2500);
+  };
+
   return (
     <div className="min-h-screen bg-background">
-      {showTutorial && (
-        <div className="fixed inset-0 z-[60] bg-foreground/70" aria-hidden="true" />
-      )}
-
       {/* Hero Section */}
       <section className="bg-primary text-primary-foreground py-20">
         <div className="container mx-auto px-4">
@@ -121,19 +130,19 @@ export function Home() {
 
           {/* Search Bar */}
           <div className="grid md:grid-cols-3 gap-3">
-            <div className={`relative ${showTutorial ? 'z-[70]' : ''}`}>
+            <div className="relative">
               <Input
                 placeholder="Job title, skills, or keyword..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className={`h-12 ${showTutorial ? 'bg-card ring-4 ring-primary shadow-xl' : ''}`}
+                onFocus={showTemporarySearchHint}
+                onMouseEnter={showTemporarySearchHint}
+                onMouseLeave={() => setShowSearchHint(false)}
+                className="h-12"
               />
-              {showTutorial && (
-                <div className="absolute left-0 top-[calc(100%+0.75rem)] w-[min(20rem,calc(100vw-2rem))] rounded-xl border bg-popover p-4 text-popover-foreground shadow-xl">
+              {showSearchHint && (
+                <div className="absolute left-0 top-[calc(100%+0.5rem)] z-20 w-[min(20rem,calc(100vw-2rem))] rounded-lg border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-lg">
                   <p className="text-sm font-medium">Enter your skills or job titles here to find matching roles.</p>
-                  <Button size="sm" className="mt-3 rounded-xl" onClick={() => setShowTutorial(false)}>
-                    Got it
-                  </Button>
                 </div>
               )}
             </div>
