@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router';
 import { MapPin, Briefcase, DollarSign, Clock, Building2, ArrowLeft, ShieldCheck, AlertTriangle, Calendar, Wifi, Zap, ThumbsUp } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -8,17 +8,24 @@ import { Separator } from '../components/ui/separator';
 import { Alert, AlertDescription } from '../components/ui/alert';
 import { toast } from 'sonner';
 import { jobs } from '../data/jobs';
+import { isJobSaved, saveJob } from '../lib/savedJobs';
 
 export function JobDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const job = jobs.find(j => j.id === id);
-  const [isSaved, setIsSaved] = useState(false);
+  const [isSaved, setIsSaved] = useState(() => (id ? isJobSaved(id) : false));
+
+  useEffect(() => {
+    setIsSaved(id ? isJobSaved(id) : false);
+  }, [id]);
 
   const handleSaveJob = () => {
+    if (!job) return;
+    saveJob(job.id);
     setIsSaved(true);
     toast.success('Job saved successfully!', {
-      description: 'You can find this job in your saved jobs.',
+      description: 'You can find this job on the Saved Jobs page.',
       icon: <ThumbsUp className="w-4 h-4" />,
     });
   };

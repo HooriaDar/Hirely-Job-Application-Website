@@ -14,6 +14,7 @@ import { Signup } from "./pages/Signup";
 import { NotFound } from "./pages/NotFound";
 import { AccountSettings } from "./pages/AccountSettings";
 import { Support } from "./pages/Support";
+import { SavedJobs } from "./pages/SavedJobs";
 
 export const router = createBrowserRouter([
   {
@@ -24,6 +25,7 @@ export const router = createBrowserRouter([
       { path: "jobs/:id", Component: JobDetail },
       { path: "jobs/:id/apply", Component: JobApplication },
       { path: "tracker", Component: ApplicationTracker },
+      { path: "saved", Component: SavedJobs },
       { path: "mentorship", Component: Mentorship },
       { path: "community", Component: Community },
       { path: "about", Component: About },

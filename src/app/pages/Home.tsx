@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { HelpCircle, LifeBuoy, Search, ShieldCheck, SlidersHorizontal, Clock, TrendingUp } from 'lucide-react';
+import { HelpCircle, Search, ShieldCheck, SlidersHorizontal, Clock, TrendingUp } from 'lucide-react';
 import { JobCard } from '../components/JobCard';
 import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
@@ -327,18 +327,6 @@ export function Home() {
           </div>
         </div>
       </section>
-
-      <Button
-        asChild
-        size="icon"
-        className="fixed bottom-6 right-6 z-30 h-12 w-12 rounded-full shadow-lg"
-        title="Open support documentation"
-        aria-label="Open support documentation"
-      >
-        <Link to="/support">
-          <LifeBuoy className="h-5 w-5" />
-        </Link>
-      </Button>
     </div>
   );
 }

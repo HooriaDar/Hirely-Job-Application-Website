@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { ClipboardList, LogOut, Moon, Settings, Sun } from 'lucide-react';
+import { Bookmark, ClipboardList, LogOut, Moon, Settings, Sun } from 'lucide-react';
 import { Button } from './ui/button';
 import {
   DropdownMenu,
@@ -70,6 +70,12 @@ export function Header() {
               My Applications
             </Link>
             <Link
+              to="/saved"
+              className={`hover:text-primary transition-colors ${location.pathname === '/saved' ? 'text-primary font-medium' : 'text-muted-foreground'}`}
+            >
+              Saved Jobs
+            </Link>
+            <Link
               to="/mentorship"
               className={`hover:text-primary transition-colors ${location.pathname === '/mentorship' ? 'text-primary font-medium' : 'text-muted-foreground'}`}
             >
@@ -130,6 +136,12 @@ export function Header() {
                       <p className="text-sm">Hello, {userName}</p>
                       <p className="text-xs font-normal text-muted-foreground">Signed in</p>
                     </DropdownMenuLabel>
+                    <DropdownMenuItem className="rounded-lg" asChild>
+                      <Link to="/saved">
+                        <Bookmark className="w-4 h-4" />
+                        Saved Jobs
+                      </Link>
+                    </DropdownMenuItem>
                     <DropdownMenuItem className="rounded-lg" asChild>
                       <Link to="/account">
                         <Settings className="w-4 h-4" />

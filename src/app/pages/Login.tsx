@@ -7,6 +7,7 @@ import { Label } from '../components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Separator } from '../components/ui/separator';
 import { Alert, AlertDescription } from '../components/ui/alert';
+import { FloatingSupportButton } from '../components/FloatingSupportButton';
 import hirelyLogo from '../../assets/hirely-logo.svg';
 
 export function Login() {
@@ -121,6 +122,7 @@ export function Login() {
           </div>
         </CardContent>
       </Card>
+      <FloatingSupportButton />
     </div>
   );
 }
