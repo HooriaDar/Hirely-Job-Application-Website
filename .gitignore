@@ -27,3 +27,8 @@ coverage/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Hirely local data and private files: never commit these
+server/.data/
+instructions.md
+SRS-Deviations.pdf

@@ -1,0 +1,36 @@
+# Runs the Hirely daily job once a day at 09:15 PKT (04:15 UTC):
+#  - closes listings whose deadline has passed,
+#  - deletes CVs 180 days after their listing ended,
+#  - clears expired sessions, reset links and old rate-limit records.
+# Needs two repository secrets: HIRELY_URL (for example https://hirely.onrender.com) and DAILY_JOB_KEY.
+name: Daily job
+
+on:
+  schedule:
+    - cron: '15 4 * * *'
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call the daily job (3 tries, 2 minutes apart)
+        env:
+          HIRELY_URL: ${{ secrets.HIRELY_URL }}
+          DAILY_JOB_KEY: ${{ secrets.DAILY_JOB_KEY }}
+        run: |
+          if [ -z "$HIRELY_URL" ] || [ -z "$DAILY_JOB_KEY" ]; then
+            echo "Set the HIRELY_URL and DAILY_JOB_KEY repository secrets first."
+            exit 1
+          fi
+          for attempt in 1 2 3; do
+            echo "Attempt $attempt"
+            # The free Render service may be asleep; the first request wakes it, so allow up to 2 minutes.
+            code=$(curl -s -o response.txt -w '%{http_code}' --max-time 120 \
+              -X POST -H "x-job-key: $DAILY_JOB_KEY" "${HIRELY_URL%/}/api/jobs/daily" || echo 000)
+            echo "HTTP $code"; cat response.txt 2>/dev/null; echo
+            if [ "$code" = "200" ]; then exit 0; fi
+            if [ "$attempt" -lt 3 ]; then sleep 120; fi
+          done
+          echo "The daily job failed 3 times."
+          exit 1

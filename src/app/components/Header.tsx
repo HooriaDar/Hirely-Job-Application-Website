@@ -1,176 +1,112 @@
-import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router';
-import { Bookmark, ClipboardList, LogOut, Moon, Settings, Sun } from 'lucide-react';
+import { Link, NavLink, useNavigate } from 'react-router';
+import { HelpCircle, LogOut, Moon, Sun } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button } from './ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from './ui/dropdown-menu';
 import { useTheme } from '../contexts/ThemeContext';
+import { homeFor, useAuth } from '../contexts/AuthContext';
 import hirelyLogo from '../../assets/hirely-logo.svg';
 
+type NavItem = { to: string; label: string; id?: string };
+
+// UI-1: the Hirely name, the user's name, a Log out button and links to that role's own pages only.
+function linksFor(role: string | undefined, employerApproved: boolean): NavItem[] {
+  switch (role) {
+    case 'student':
+      return [
+        { to: '/jobs', label: 'Find work' },
+        { to: '/tracker', label: 'My applications', id: 'nav-tracker' },
+        { to: '/mentors', label: 'Mentors' },
+        { to: '/community', label: 'Discussions' },
+        { to: '/settings', label: 'Settings' },
+      ];
+    case 'employer':
+      return [
+        ...(employerApproved ? [{ to: '/employer/listings', label: 'My listings' }] : []),
+        { to: '/employer/status', label: 'Account status' },
+        { to: '/settings', label: 'Settings' },
+      ];
+    case 'admin':
+      return [
+        { to: '/admin', label: 'Review queues' },
+        { to: '/community', label: 'Discussions' },
+        { to: '/settings', label: 'Settings' },
+      ];
+    default:
+      return [];
+  }
+}
+
 export function Header() {
-  const location = useLocation();
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [userName, setUserName] = useState('User');
+  const { user, logout } = useAuth();
+  const links = user && !user.needsPrivacy ? linksFor(user.role, user.employer?.status === 'approved') : [];
 
-  const syncAuthState = () => {
-    setIsLoggedIn(localStorage.getItem('hirely-auth') === 'true');
-    setUserName(localStorage.getItem('hirely-user-name') || 'User');
+  const handleLogout = async () => {
+    await logout();
+    toast.success('You have logged out.');
+    navigate('/', { replace: true });
   };
 
-  useEffect(() => {
-    syncAuthState();
-    window.addEventListener('hirely-auth-change', syncAuthState);
-    return () => window.removeEventListener('hirely-auth-change', syncAuthState);
-  }, [location.pathname]);
-
-  const handleLogout = () => {
-    localStorage.removeItem('hirely-auth');
-    setIsLoggedIn(false);
-    setUserName('User');
-    navigate('/');
-  };
-
-  const initials = userName
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('') || 'HU';
+  const linkClass = ({ isActive }: { isActive: boolean }) =>
+    `rounded-md px-2 py-1 transition-colors hover:text-primary ${isActive ? 'font-medium text-primary' : 'text-muted-foreground'}`;
 
   return (
-    <header className="border-b bg-card sticky top-0 z-50 shadow-sm">
-      <div className="container mx-auto px-4 py-4">
-        <div className="flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
-            <span className="rounded-xl bg-white/95 px-2 py-1 shadow-sm dark:bg-white">
-              <img src={hirelyLogo} alt="Hirely" className="h-14 w-48 object-contain object-left" />
-            </span>
-            <span className="sr-only">Hirely</span>
-          </Link>
+    <header className="sticky top-0 z-50 border-b bg-card shadow-sm">
+      <div className="container mx-auto flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <Link to={homeFor(user)} className="flex items-center gap-2" aria-label="Hirely home">
+          <span className="rounded-xl bg-white/95 px-2 py-1 shadow-sm dark:bg-white">
+            <img src={hirelyLogo} alt="Hirely" className="h-11 w-40 object-contain object-left" />
+          </span>
+        </Link>
 
-          <nav className="hidden md:flex items-center gap-6">
-            <Link
-              to="/"
-              className={`hover:text-primary transition-colors ${location.pathname === '/' ? 'text-primary font-medium' : 'text-muted-foreground'}`}
-            >
-              Find Jobs
-            </Link>
-            <Link
-              to="/tracker"
-              className={`hover:text-primary transition-colors ${location.pathname === '/tracker' ? 'text-primary font-medium' : 'text-muted-foreground'}`}
-            >
-              My Applications
-            </Link>
-            <Link
-              to="/saved"
-              className={`hover:text-primary transition-colors ${location.pathname === '/saved' ? 'text-primary font-medium' : 'text-muted-foreground'}`}
-            >
-              Saved Jobs
-            </Link>
-            <Link
-              to="/mentorship"
-              className={`hover:text-primary transition-colors ${location.pathname === '/mentorship' ? 'text-primary font-medium' : 'text-muted-foreground'}`}
-            >
-              Mentorship
-            </Link>
-            <Link
-              to="/community"
-              className={`hover:text-primary transition-colors ${location.pathname === '/community' ? 'text-primary font-medium' : 'text-muted-foreground'}`}
-            >
-              Community
-            </Link>
+        {links.length > 0 && (
+          <nav className="flex flex-wrap items-center gap-1 text-sm md:gap-3" aria-label="Main">
+            {links.map((l) => (
+              <NavLink key={l.to} to={l.to} id={l.id} className={linkClass} end={l.to === '/admin'}>
+                {l.label}
+              </NavLink>
+            ))}
           </nav>
+        )}
 
-          <div className="flex items-center gap-3">
-            {isLoggedIn && (
-              <Button
-                asChild
-                className={`hidden sm:inline-flex rounded-xl shadow-sm ${
-                  location.pathname === '/tracker' ? '' : 'bg-primary text-primary-foreground hover:bg-primary/90'
-                }`}
-              >
-                <Link to="/tracker">
-                  <ClipboardList className="w-4 h-4 mr-2" />
-                  My Applications
-                </Link>
+        <div className="flex items-center gap-2">
+          <NavLink to="/help" className={linkClass}>
+            <span className="inline-flex items-center gap-1 text-sm">
+              <HelpCircle className="h-4 w-4" aria-hidden="true" />
+              Help
+            </span>
+          </NavLink>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+            title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+          >
+            {theme === 'light' ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
+          </Button>
+          {user ? (
+            <>
+              <span className="hidden text-right text-sm leading-tight sm:block">
+                <span className="block font-medium">{user.fullName}</span>
+                <span className="block text-xs capitalize text-muted-foreground">{user.role}</span>
+              </span>
+              <Button variant="outline" size="sm" onClick={handleLogout}>
+                <LogOut className="mr-1 h-4 w-4" aria-hidden="true" />
+                Log out
               </Button>
-            )}
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={toggleTheme}
-              title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-            >
-              {theme === 'light' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
-            </Button>
-            {isLoggedIn ? (
-              <>
-                <div className="hidden lg:block text-right leading-tight">
-                  <p className="text-sm font-medium">Hello, {userName}</p>
-                  <p className="text-xs text-muted-foreground">Active now</p>
-                </div>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button
-                      className="relative flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-sm outline-none ring-offset-background transition hover:ring-2 hover:ring-ring focus-visible:ring-2 focus-visible:ring-ring"
-                      aria-label="Open account menu"
-                    >
-                      <span className="text-sm font-semibold">{initials}</span>
-                      <span
-                        className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-card bg-accent"
-                        aria-label="Active"
-                        title="Active"
-                      />
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-56 rounded-xl p-2 shadow-lg">
-                    <DropdownMenuLabel className="px-2 py-2">
-                      <p className="text-sm">Hello, {userName}</p>
-                      <p className="text-xs font-normal text-muted-foreground">Signed in</p>
-                    </DropdownMenuLabel>
-                    <DropdownMenuItem className="rounded-lg" asChild>
-                      <Link to="/saved">
-                        <Bookmark className="w-4 h-4" />
-                        Saved Jobs
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem className="rounded-lg" asChild>
-                      <Link to="/account">
-                        <Settings className="w-4 h-4" />
-                        Account Settings
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      variant="destructive"
-                      className="rounded-lg"
-                      onClick={handleLogout}
-                    >
-                      <LogOut className="w-4 h-4" />
-                      Logout
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </>
-            ) : (
-              <>
-                <Button variant="ghost" asChild>
-                  <Link to="/login">Log In</Link>
-                </Button>
-                <Button asChild>
-                  <Link to="/signup">Sign Up</Link>
-                </Button>
-              </>
-            )}
-          </div>
+            </>
+          ) : (
+            <>
+              <Button variant="ghost" size="sm" asChild>
+                <Link to="/login">Log in</Link>
+              </Button>
+              <Button size="sm" asChild>
+                <Link to="/signup">Sign up</Link>
+              </Button>
+            </>
+          )}
         </div>
       </div>
     </header>

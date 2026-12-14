@@ -33,4 +33,11 @@ export default defineConfig({
 
   // File types to support raw imports. Never add .css, .tsx, or .ts files to this.
   assetsInclude: ['**/*.svg', '**/*.csv'],
+
+  // During local development the API runs on port 3001; in production Express serves both.
+  server: {
+    proxy: {
+      '/api': 'http://localhost:3001',
+    },
+  },
 })
